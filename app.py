@@ -1,10 +1,11 @@
 import calendar,os,re,io,time,uuid,hashlib,secrets,sqlite3,smtplib,threading,hmac,queue,json,math,base64,urllib.request
 from datetime import datetime,timedelta
 from functools import wraps
-from email.message import EmailMessage
+from email.message import emailmessage
 from flask import Flask,request,jsonify,send_file,send_from_directory,g,Response
 from werkzeug.middleware.proxy_fix import ProxyFix
 import qrcode
+import urllib.request
 from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment
 from openpyxl.chart import BarChart,Reference
@@ -154,13 +155,26 @@ def sse_order(t):
 # ---- OTP login (register first, then sign in)
 def send_otp(c,code):
     if os.environ.get('SHOW_OTP')=='1': print(f'OTP for {c}: {code}',flush=True)
-    if SMTP_USER and '@' in c:
+    api_key = os.environ.get('BREVO_API_KEY', '').strip()
+    if api_key and '@' in c:
         def run():
             try:
-                m=EmailMessage();m['From']=SMTP_USER;m['To']=c;m['Subject']='Your TableQR login OTP';m.set_content(f'Your OTP is {code}. It is valid for 5 minutes.')
-                with smtplib.SMTP_SSL('smtp.gmail.com',465,timeout=15) as s: s.login(SMTP_USER,SMTP_PASS);s.send_message(m)
-            except Exception as x: print('Mail error:',x,flush=True)
-        threading.Thread(target=run,daemon=True).start()
+                data = json.dumps({
+                    "sender": {"name": "digi restro", "email": "ceo.yogesh@gmail.com"},
+                    "to": [{"email": c}],
+                    "subject": f"{code} is your TableQR OTP",
+                    "textContent": f"Your TableQR login OTP is: {code}"
+                }).encode('utf-8')
+                req = urllib.request.Request(
+                    "https://api.brevo.com""/v3/smtp/email",
+                    data=data,
+                    headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"}
+                )
+                urllib.request.urlopen(req, timeout=15)
+            except Exception as x:
+                print('Mail error:', x, flush=True)
+        threading.Thread(target=run, daemon=True).start()
+
 @app.post('/api/otp')
 def otp():
     b=jb();c=norm(b.get('contact'));mode=b.get('mode');name=b.get('name');hotel=b.get('hotel')
