@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TableQR"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#0f1214"><title>TableQR</title>
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TableQR"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#090d12"><title>TableQR — Restaurant Operating System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lilita+One&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--c:#d97706;--cf:#fff;--bg:#0b0e11;--cd:rgba(18,22,27,.74);--tx:#f3f4f1;--mu:#a3acb3;--bd:rgba(255,255,255,.12);--hi:rgba(255,255,255,.09);--in:rgba(0,0,0,.35);--ovc:transparent;--bgimg:none;--fd:'Playfair Display',Georgia,serif}
@@ -57,6 +57,57 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 0;text-align:left;bo
 .mi{flex-wrap:wrap}.mi .g{min-width:140px}.mi .act{display:flex;gap:8px;align-items:center;width:100%;justify-content:flex-end}
 [hidden]{display:none!important}.ban{color:#fff;text-align:center;padding:8px 12px;font-weight:600;font-size:14px}
 .tag.hold{background:#f59e0b33;color:#f59e0b}.tag.rejected{background:#ef444433;color:#ef4444}.o{flex-wrap:wrap}.o .g{min-width:150px}.o>div:last-child:not(.g){width:100%;display:flex;gap:8px}.o.hold{border-left-color:#f59e0b}.o.rejected{border-left-color:#ef4444}
+
+/* TableQR premium visual system */
+:root{--c:#e99a2d;--cf:#17130d;--bg:#090d12;--cd:rgba(18,25,33,.88);--tx:#f5f7fa;--mu:#9aa8b6;--bd:rgba(170,190,210,.15);--hi:rgba(255,255,255,.065);--in:rgba(5,10,16,.62);--fd:Inter,system-ui,sans-serif}
+body{font-size:14px;letter-spacing:.005em}
+body::before{background:radial-gradient(900px 520px at 0% -10%,rgba(233,154,45,.16),transparent 65%),radial-gradient(800px 480px at 100% 100%,rgba(35,102,140,.14),transparent 65%),var(--bg)}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.035em}
+h3{font-weight:750}
+.top,.glass,.card,.panel,.stats>div,.box,.inv,.sheet>div{backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25)}
+.top{background:rgba(10,15,21,.88);border-bottom:1px solid var(--bd);box-shadow:0 10px 32px #0002}
+header{max-width:1240px;padding:16px 22px;gap:14px}
+header b{font:750 18px Inter,sans-serif;letter-spacing:-.03em}
+header a{border-radius:10px;padding:7px 13px;background:rgba(255,255,255,.045);border-color:var(--bd)}
+nav{max-width:1240px;padding:0 18px 12px;gap:7px}
+nav a,.tabs a,.chips a{border-radius:10px;padding:9px 14px;font-size:13px;transition:background .18s,color .18s}
+nav a.on,.tabs a.on,.chips a.on{box-shadow:0 5px 16px color-mix(in srgb,var(--c) 22%,transparent)}
+main,.wrap{max-width:1240px;padding:22px}
+.card,.panel,.stats>div,.box,.inv{border-radius:18px;border-color:rgba(170,190,210,.13);box-shadow:0 12px 34px rgba(0,0,0,.13)}
+.card{padding:16px;margin:12px 0;gap:16px}
+.panel{padding:20px;margin:14px 0}
+.stats{gap:14px}.stats>div{padding:20px;border-top:1px solid var(--bd);position:relative;overflow:hidden}
+.stats>div:after{content:"";position:absolute;right:-24px;top:-28px;width:100px;height:100px;border-radius:50%;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.stats b{font:750 30px Inter,sans-serif;letter-spacing:-.05em}
+button,.btn{border-radius:11px;padding:11px 17px;font-weight:650;box-shadow:0 5px 14px color-mix(in srgb,var(--c) 17%,transparent)}
+button.s{box-shadow:none;border:1px solid var(--bd)}
+button.r{box-shadow:none}
+input,select{border-radius:11px;padding:12px 14px;background:var(--in);border-color:var(--bd)}
+input:focus,select:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent);outline:0}
+.box{max-width:460px;margin:7vh auto;padding:34px;background:linear-gradient(145deg,rgba(25,34,44,.96),rgba(13,19,26,.96));box-shadow:0 30px 90px #0006}
+.box h1{font-size:34px;letter-spacing:-.055em}
+.box .tabs{padding:5px;background:rgba(255,255,255,.045);border:1px solid var(--bd);border-radius:13px}
+.box .tabs a{flex:1;text-align:center}
+.hero{max-width:1240px;padding:42px 24px 20px}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.065em}
+.tools,.chips{max-width:1240px}
+.tools{padding:14px 22px 4px}.chips{padding:8px 22px 12px}
+.tag{border:1px solid var(--bd);padding:4px 10px}
+.toast{border:1px solid #ffffff22;backdrop-filter:blur(18px)}
+.brand-lockup{display:inline-flex;align-items:center;gap:11px;flex:1;min-width:0}
+.brand-mark{width:42px;height:42px;flex:none;filter:drop-shadow(0 5px 12px #0005)}
+.brand-name{font:800 19px/1 Inter,sans-serif;letter-spacing:-.055em;color:var(--tx);display:flex;flex-direction:column}
+.brand-name>span{display:inline;color:var(--c)}
+.brand-name small{font:700 8px/1.5 Inter,sans-serif;letter-spacing:.19em;color:var(--mu)}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.auth-brand .brand-mark{width:54px;height:54px}
+.auth-brand .brand-name{font-size:24px}
+.auth-kicker{font-size:11px;font-weight:750;letter-spacing:.16em;color:var(--c);text-transform:uppercase;margin:0 0 7px}
+.auth-subtitle{color:var(--mu);margin:0 0 20px;line-height:1.7}
+.auth-foot{border-top:1px solid var(--bd);margin-top:22px;padding-top:15px;color:var(--mu);font-size:11px}
+@media(min-width:1000px){main{padding-top:28px}.box{margin-top:8vh}}
+@media(max-width:600px){.box{margin:20px 14px;padding:24px 20px}.hero{padding:30px 17px 12px}main,.wrap{padding:14px}.panel{padding:16px}header{padding:12px 15px}.brand-mark{width:38px;height:38px}}
+
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app'),P=new URLSearchParams(location.search);
@@ -128,9 +179,15 @@ async function invoice(tk){const f=async()=>{let o;try{o=await api('/api/order/'
  ${done&&o.review?`<p><a class=btn href="${e(o.review)}" target=_blank rel="noopener noreferrer">⭐ Rate us on Google</a></p>`:''}${done&&o.pts_earned?`<p><span class=tag style="background:var(--c);color:var(--cf)">⭐ You earned ${o.pts_earned} points</span></p>`:''}${done?'<p class=mu>Thank you for dining with us!</p><button onclick=print()>Print / save as PDF</button>':rej?'<p class=er>Sorry, this order was not accepted. Please ask our staff for help.</p>':hold?'<p class=mu>Waiting for our staff to confirm your order. This page updates by itself.</p>':'<p class=mu>This page updates by itself. Your invoice appears here when the order is ready.</p>'}</div>`;if(o.status=='new'||o.status=='hold'){clearTimeout(window.tt);window.tt=setTimeout(f,15000);if(!window.ev){window.ev=new EventSource('/api/order/'+tk+'/stream');window.ev.onmessage=f}}else{clearTimeout(window.tt);window.ev&&window.ev.close()}};f()}
 
 /* ---------- Login: register first, then sign in with OTP ---------- */
-function login(m='login',step=0,dev=''){app.innerHTML=`<div class=box><h1>TableQR</h1><p class=mu style="margin:0">QR menu, orders and billing for your restaurant</p><div class=tabs><a data-m=login class="${m=='login'?'on':''}">Sign in</a><a data-m=register class="${m=='register'?'on':''}">Register</a></div>
- ${step?`<p class=mu>OTP sent to ${e(ct)}</p><input id=code placeholder="6-digit OTP" inputmode=numeric autocomplete=one-time-code>${dev?`<p class=mu>Test mode — your OTP is <b>${e(dev)}</b></p>`:''}<button id=go>Verify and continue</button>`
- :`${m=='register'?'<input id=nm placeholder="Your name"><input id=ho placeholder="Hotel / restaurant name">':''}<input id=ct placeholder="Mobile number or email" value="${e(ct)}"><button id=go>Send OTP</button>`}<p id=er class=er></p></div>`;
+function login(m='login',step=0,dev=''){app.innerHTML=`<div class=box><div class=auth-brand><span class="brand-lockup"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+<defs><linearGradient id="tqg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8b44b"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="14" fill="#171b20" stroke="#f3a52f" stroke-opacity=".45"/>
+<path d="M10 10h12v12H10zM26 10h12v12H26zM10 26h12v12H10z" fill="none" stroke="url(#tqg)" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M28 27h3v3h-3zM34 27h4v4h-4zM28 34h4v4h-4zM35 35h3v3h-3z" fill="#f8b44b"/>
+<path d="M23 23l4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+</svg><span class="brand-name">Table<span>QR</span><small>RESTAURANT OS</small></span></span></div><p class=auth-kicker>RESTAURANT MANAGEMENT PLATFORM</p><h1>${m=='register'?'Create your workspace':'Welcome back'}</h1><p class=auth-subtitle>Manage your menu, orders, team and restaurant performance from one place.</p><div class=tabs><a data-m=login class="${m=='login'?'on':''}">Sign in</a><a data-m=register class="${m=='register'?'on':''}">Create account</a></div>
+ ${step?`<p class=mu>Enter the verification code sent to ${e(ct)}</p><input id=code placeholder="6-digit verification code" inputmode=numeric autocomplete=one-time-code>${dev?`<p class=mu>Test mode — your code is <b>${e(dev)}</b></p>`:''}<button id=go style="width:100%">Verify and continue</button>`
+ :`${m=='register'?'<input id=nm placeholder="Your name" autocomplete=name><input id=ho placeholder="Restaurant name" autocomplete=organization>':''}<input id=ct placeholder="Email address" type=email autocomplete=email value="${e(ct)}"><button id=go style="width:100%">Send verification code</button>`}<p id=er class=er></p><div class=auth-foot>Secure access for your restaurant team · TableQR</div></div>`;
  app.querySelectorAll('[data-m]').forEach(a=>a.onclick=()=>login(a.dataset.m));
  $('#go').onclick=async()=>{try{if(!step){ct=$('#ct').value;const r=await api('/api/otp',{body:{contact:ct,mode:m,name:$('#nm')?.value,hotel:$('#ho')?.value}});login(m,1,r.dev)}
   else{await api('/api/verify',{body:{contact:ct,code:$('#code').value}});location.href='/'}}catch(x){$('#er').textContent=x.message}}}
@@ -138,7 +195,13 @@ function login(m='login',step=0,dev=''){app.innerHTML=`<div class=box><h1>TableQ
 /* ---------- Staff panels by role ---------- */
 function panel(){const r=me.role,F=r=='owner'||r=='manager',TB=F?['Overview','Orders','Calls','Kitchen','New order','Completed','Menu','Reports','Customers','Tables','Staff','Settings']:r=='kitchen'?['Kitchen']:['Calls','New order','Completed'];if(r=='owner')TB.splice(TB.length-1,0,'Billing');if(me.admin)TB.push('Admin');if(me.sub_state=='expired')TB.splice(0,TB.length,...(r=='owner'?['Billing','Overview','Reports']:['Expired']));let cur=TB[0];
  const bn=me.sub_state=='grace'?`<div class=ban style="background:#dc2626">Subscription expired. Customer ordering stops in ${me.grace_left} day(s).${r=='owner'?' Renew in Billing.':''}</div>`:me.sub_state=='expired'?'<div class=ban style="background:#dc2626">Subscription expired. Customer ordering is paused.</div>':me.days_left<=5&&r=='owner'?`<div class=ban style="background:#d97706">Subscription ends in ${me.days_left} day(s). Renew in Billing.</div>`:'';
- app.innerHTML=`<div class=top><header><b>${e(me.hotel)}</b><span>${e(me.name)} · ${r}</span><a id=ins hidden>Install</a><a id=lo>Logout</a></header><nav>${TB.map(t=>`<a data-t="${t}">${t}</a>`).join('')}</nav></div>${bn}<main id=v></main>`;
+ app.innerHTML=`<div class=top><header><span class="brand-lockup"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+<defs><linearGradient id="tqg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8b44b"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="14" fill="#171b20" stroke="#f3a52f" stroke-opacity=".45"/>
+<path d="M10 10h12v12H10zM26 10h12v12H26zM10 26h12v12H10z" fill="none" stroke="url(#tqg)" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M28 27h3v3h-3zM34 27h4v4h-4zM28 34h4v4h-4zM35 35h3v3h-3z" fill="#f8b44b"/>
+<path d="M23 23l4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+</svg><span class="brand-name">Table<span>QR</span><small>RESTAURANT OS</small></span></span><b>${e(me.hotel)}</b><span>${e(me.name)} · ${r}</span><a id=ins hidden>Install</a><a id=lo>Logout</a></header><nav>${TB.map(t=>`<a data-t="${t}">${t}</a>`).join('')}</nav></div>${bn}<main id=v></main>`;
  $('#lo').onclick=async()=>{await api('/api/logout',{method:'POST'});location.reload()};
  const ios=/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone;if(dip||ios)$('#ins').hidden=false;$('#ins').onclick=()=>dip?dip.prompt():alert('On iPhone: tap the Share button, then choose "Add to Home Screen".');
  const V={Expired:()=>{$('#v').innerHTML='<div class=panel><h3>Subscription expired</h3><p class=mu>Ordering is paused. Please ask the owner to renew the subscription.</p></div>'},Billing,Admin,Calls,Customers,Overview:()=>{Overview();curRefresh=Overview},Orders:()=>orders('all'),Kitchen:()=>orders('new'),Completed:()=>orders('done'),Menu,Reports,Tables,Staff,Settings,'New order':newOrder};
