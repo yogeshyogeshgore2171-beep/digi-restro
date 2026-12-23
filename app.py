@@ -170,8 +170,11 @@ def send_otp(c,code):
                     headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"}
                 )
                 urllib.request.urlopen(req, timeout=15)
+                        except urllib.error.HTTPError as e:
+                print('Mail error:', e.code, e.read().decode(), flush=True)
             except Exception as x:
                 print('Mail error:', x, flush=True)
+
         threading.Thread(target=run, daemon=True).start()
 
 @app.post('/api/otp')
