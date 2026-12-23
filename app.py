@@ -165,7 +165,7 @@ def send_otp(c,code):
                     "textContent": f"Your TableQR login OTP is: {code}"
                 }).encode('utf-8')
                 req = urllib.request.Request(
-                    "https://brevo.com" + "/v3/smtp/email",
+                    "https://api.brevo.com"  "/v3/smtp/email",
                     data=data,
                     headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"}
                 )
