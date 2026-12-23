@@ -3,6 +3,7 @@ from datetime import datetime,timedelta
 from functools import wraps
 from flask import Flask,request,jsonify,send_file,send_from_directory,g,Response
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.security import generate_password_hash,check_password_hash
 import qrcode
 import urllib.request
 from openpyxl import Workbook
@@ -40,7 +41,7 @@ create table if not exists customers(id integer primary key,rid,contact,name,poi
 create table if not exists csess(token primary key,cid);
 create table if not exists pay(id integer primary key,rid,order_id unique,plan,amount integer,status default 'created',created text);
 create table if not exists calls(id integer primary key,rid,tbl,kind,at text,status default 'open');""")
-for _t,_c2 in [('rest','bg'),('rest','tax real default 0'),('rest',"theme default 'dark'"),('items','stock'),('items','info'),('orders','tax real default 0'),('rest',"skin default 'glass'"),('rest','earn real default 5'),('rest',"plan default 'trial'"),('rest','sub_until real'),('rest','tables integer default 10'),('rest','lat real'),('rest','lng real'),('rest','radius integer default 0'),('rest',"approve default 'auto'"),('rest','review'),('rest','pv real default 1'),('orders','cid'),('orders','disc real default 0'),('orders','pts_used integer default 0'),('orders','pts_earned integer default 0')]:
+for _t,_c2 in [('users','pw'),('otp','pw'),('otp','kind'),('rest','bg'),('rest','tax real default 0'),('rest',"theme default 'dark'"),('items','stock'),('items','info'),('orders','tax real default 0'),('rest',"skin default 'glass'"),('rest','earn real default 5'),('rest',"plan default 'trial'"),('rest','sub_until real'),('rest','tables integer default 10'),('rest','lat real'),('rest','lng real'),('rest','radius integer default 0'),('rest',"approve default 'auto'"),('rest','review'),('rest','pv real default 1'),('orders','cid'),('orders','disc real default 0'),('orders','pts_used integer default 0'),('orders','pts_earned integer default 0')]:
     try:_c.execute(f'alter table {_t} add column {_c2}');_c.commit()
     except sqlite3.OperationalError:pass
 _c.execute('update rest set sub_until=? where sub_until is null',(time.time()+TRIAL_DAYS*86400,));_c.commit()
@@ -59,6 +60,13 @@ def jb():
     b=request.get_json(silent=True);return b if isinstance(b,dict) else {}
 sha=lambda x:hashlib.sha256(str(x).encode()).hexdigest()
 norm=lambda c:str(c or '').strip().lower()
+EMAIL=re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+valid_email=lambda c:len(c)<=120 and bool(EMAIL.match(c))
+hashpw=lambda p:generate_password_hash(p,method='pbkdf2:sha256:600000')
+DUMMY_PW=hashpw('dummy-password-for-timing')
+lf={}
+def lfail(k,lim):
+    t=time.time();l=[x for x in lf.get(k,[]) if t-x<900];lf[k]=l;return len(l)>=lim
 now=lambda back=0:(datetime.now()-timedelta(seconds=back)).strftime('%Y-%m-%dT%H:%M:%S')
 def num(v,d=0):
     try:return max(0.0,float(v))
@@ -151,8 +159,8 @@ def sse(): return stream(g.u['rid'])
 def sse_order(t):
     if not one('select 1 x from orders where token=?',t): return bad('Order not found',404)
     return stream(('o',t),300)
-# ---- OTP login (register first, then sign in)
-def send_otp(c,code):
+# ---- email OTP (register / forgot password) and email+password login
+def send_otp(c,code,purpose='verification'):
     if os.environ.get('SHOW_OTP')=='1': print(f'OTP for {c}: {code}',flush=True)
     api_key = os.environ.get('BREVO_API_KEY', '').strip()
     if api_key and '@' in c:
@@ -162,7 +170,7 @@ def send_otp(c,code):
                     "sender": {"name": "digi restro", "email": "ceo.yogesh0@gmail.com"},
                     "to": [{"email": c}],
                     "subject": f"{code} is your TableQR OTP",
-                    "textContent": f"Your TableQR login OTP is: {code}"
+                    "textContent": f"Your TableQR OTP for {purpose} is: {code}"
                 }).encode('utf-8')
                 req = urllib.request.Request(
                     "https://api.brevo.com"  "/v3/smtp/email",
@@ -179,43 +187,63 @@ def send_otp(c,code):
 
 @app.post('/api/otp')
 def otp():
-    b=jb();c=norm(b.get('contact'));mode=b.get('mode');name=b.get('name');hotel=b.get('hotel')
-    if len(c)<5: return bad('Enter a valid email or mobile number')
+    b=jb();c=norm(b.get('contact'));mode=b.get('mode');name=str(b.get('name') or '').strip();hotel=str(b.get('hotel') or '').strip();pw=str(b.get('password') or '')
+    if mode not in('register','reset'): return bad('Please sign in with your email and password')
+    if not valid_email(c): return bad('Please enter a valid email address')
     if rl(('otp',request.remote_addr),40,3600): return bad('Too many OTP requests. Try again later.',429)
     ex=one('select 1 x from users where contact=?',c)
-    if mode=='register' and ex: return bad('Already registered. Please sign in.')
-    if mode!='register' and not ex: return bad('Not registered yet. Please register first.')
-    if SMTP_USER and '@' not in c: return bad('Please use your email address')
-    if mode=='register' and not(name and hotel): return bad('Enter your name and hotel name')
+    if mode=='register':
+        if ex: return bad('Already registered. Please sign in.')
+        if not(name and hotel): return bad('Enter your name and hotel name')
+        if len(pw)<8: return bad('Password must be at least 8 characters')
     if throttle(c): return bad('Please wait 30 seconds before asking for another OTP')
-    code=str(secrets.randbelow(900000)+100000)
-    X('insert or replace into otp values(?,?,?,?,?)',c,sha(code),time.time()+300,name,hotel);send_otp(c,code)
-    return jsonify(ok=1,dev=code if os.environ.get('SHOW_OTP')=='1' else None)
+    code=str(secrets.randbelow(900000)+100000);sent=mode=='register' or bool(ex)
+    if sent:
+        X('insert or replace into otp(contact,code,exp,name,hotel,pw,kind) values(?,?,?,?,?,?,?)',c,sha(code),time.time()+300,name,hotel,hashpw(pw) if mode=='register' else None,mode)
+        send_otp(c,code,'registration' if mode=='register' else 'password reset')
+    return jsonify(ok=1,dev=code if sent and os.environ.get('SHOW_OTP')=='1' else None)
 fails={}
 lastsend={}
 def throttle(k):
     t=time.time()
     if t-lastsend.get(k,0)<30: return True
     lastsend[k]=t
+def start_session(uid):
+    t=secrets.token_hex(24);X('insert into sess values(?,?)',sha(t),uid)
+    r=jsonify(ok=1);r.set_cookie('tok',t,httponly=True,samesite='Lax',max_age=2592000,secure=request.is_secure);return r
 @app.post('/api/verify')
 def verify():
     b=jb();c=norm(b.get('contact'));o=one('select * from otp where contact=?',c)
-    if not o or o['exp']<time.time(): return bad('OTP expired. Request a new one.')
+    if not o or o['exp']<time.time() or o.get('kind') not in('register','reset'): return bad('OTP expired. Request a new one.')
     if not hmac.compare_digest(o['code'],sha(b.get('code'))):
         fails[c]=fails.get(c,0)+1
         if fails[c]>=5: X('delete from otp where contact=?',c);fails[c]=0
         return bad('Wrong OTP')
-    X('delete from otp where contact=?',c);u=one('select * from users where contact=?',c)
-    if not u:
-        slug=(re.sub(r'[^a-z0-9]+','-',o['hotel'].lower()).strip('-') or 'hotel')+'-'+str(secrets.randbelow(900)+100)
-        rid=X('insert into rest(name,slug) values(?,?)',o['hotel'],slug);X('update rest set sub_until=? where id=?',time.time()+TRIAL_DAYS*86400,rid)
-        u={'id':X('insert into users(rid,name,contact,role) values(?,?,?,?)',rid,o['name'],c,'owner')}
-    t=secrets.token_hex(24);X('insert into sess values(?,?)',sha(t),u['id'])
-    r=jsonify(ok=1);r.set_cookie('tok',t,httponly=True,samesite='Lax',max_age=2592000,secure=request.is_secure);return r
+    if o['kind']=='reset':
+        pw=str(b.get('password') or '')
+        if len(pw)<8: return bad('Password must be at least 8 characters')
+        X('delete from otp where contact=?',c);u=one('select * from users where contact=?',c)
+        if u: X('update users set pw=? where id=?',hashpw(pw),u['id']);X('delete from sess where uid=?',u['id'])
+        return jsonify(ok=1)
+    X('delete from otp where contact=?',c)
+    if one('select 1 x from users where contact=?',c): return bad('Already registered. Please sign in.')
+    slug=(re.sub(r'[^a-z0-9]+','-',o['hotel'].lower()).strip('-') or 'hotel')+'-'+str(secrets.randbelow(900)+100)
+    rid=X('insert into rest(name,slug) values(?,?)',o['hotel'],slug);X('update rest set sub_until=? where id=?',time.time()+TRIAL_DAYS*86400,rid)
+    return start_session(X('insert into users(rid,name,contact,role,pw) values(?,?,?,?,?)',rid,o['name'],c,'owner',o['pw']))
+@app.post('/api/login')
+def login():
+    b=jb();c=norm(b.get('contact'));pw=str(b.get('password') or '');ip=request.remote_addr
+    if lfail(('lu',c,ip),10) or lfail(('lu',c),50): return bad('Too many attempts. Please try again in a few minutes.',429)
+    u=one('select * from users where contact=?',c)
+    ok=check_password_hash(u['pw'] if u and u['pw'] else DUMMY_PW,pw)
+    if not(u and u['pw'] and ok):
+        lf.setdefault(('lu',c,ip),[]).append(time.time());lf.setdefault(('lu',c),[]).append(time.time())
+        return bad('Incorrect email or password. If you have not set a password yet, use Forgot password.',401)
+    lf.pop(('lu',c,ip),None);return start_session(u['id'])
 @app.get('/api/me')
 @A()
 def me():
-    u=dict(g.u);u.update(subinfo(u));u['admin']=u['contact'] in ADMINS;return jsonify(u)
+    u=dict(g.u);u.pop('pw',None);u.update(subinfo(u));u['admin']=u['contact'] in ADMINS;return jsonify(u)
 @app.post('/api/logout')
 @A()
 def logout(): X('delete from sess where uid=?',g.u['id']);return jsonify(ok=1)
@@ -277,11 +305,10 @@ def cotp(slug):
     r=one('select id from rest where slug=?',slug)
     if not r: return bad('Restaurant not found',404)
     b=jb();c=norm(b.get('contact'));k=f"c{r['id']}:{c}"
-    if len(c)<5: return bad('Enter a valid mobile number or email')
-    if SMTP_USER and '@' not in c: return bad('Please use your email address')
+    if not valid_email(c): return bad('Please enter a valid email address')
     if rl(('otp',request.remote_addr),40,3600): return bad('Too many OTP requests. Try again later.',429)
     if throttle(k): return bad('Please wait 30 seconds before asking for another OTP')
-    code=str(secrets.randbelow(900000)+100000);X('insert or replace into otp values(?,?,?,?,?)',k,sha(code),time.time()+300,str(b.get('name') or '').strip()[:40],None);send_otp(c,code)
+    code=str(secrets.randbelow(900000)+100000);X('insert or replace into otp(contact,code,exp,name,hotel,kind) values(?,?,?,?,?,?)',k,sha(code),time.time()+300,str(b.get('name') or '').strip()[:40],None,'cust');send_otp(c,code,'login')
     return jsonify(ok=1,dev=code if os.environ.get('SHOW_OTP')=='1' else None)
 @app.post('/api/public/<slug>/cverify')
 def cverify(slug):
@@ -408,10 +435,11 @@ def staff(): return jsonify(Q('select id,name,contact,role from users where rid=
 @app.post('/api/staff')
 @A(*FULL)
 def add_staff():
-    b=jb();c=norm(b.get('contact'))
-    if b.get('role') not in('manager','kitchen','waiter') or len(c)<5 or not b.get('name'): return bad('Enter name, contact and role')
-    if one('select 1 x from users where contact=?',c): return bad('This contact is already registered')
-    X('insert into users(rid,name,contact,role) values(?,?,?,?)',g.u['rid'],b['name'],c,b['role']);return jsonify(ok=1)
+    b=jb();c=norm(b.get('contact'));pw=str(b.get('password') or '')
+    if b.get('role') not in('manager','kitchen','waiter') or not valid_email(c) or not b.get('name'): return bad('Enter name, email and role')
+    if pw and len(pw)<8: return bad('Password must be at least 8 characters')
+    if one('select 1 x from users where contact=?',c): return bad('This email is already registered')
+    X('insert into users(rid,name,contact,role,pw) values(?,?,?,?,?)',g.u['rid'],b['name'],c,b['role'],hashpw(pw) if pw else None);return jsonify(ok=1)
 @app.delete('/api/staff/<int:i>')
 @A(*FULL)
 def del_staff(i): X('delete from sess where uid=?',i);X("delete from users where id=? and rid=? and role!='owner'",i,g.u['rid']);return jsonify(ok=1)
