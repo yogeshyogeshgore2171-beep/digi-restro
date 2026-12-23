@@ -73,6 +73,18 @@ def A(*roles):
             g.u=u;return f(*a,**k)
         return w
     return deco
+@app.get('/icon.svg')
+def app_icon():
+    svg = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+    <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#ffe0a1'/><stop offset='.48' stop-color='#f5a623'/><stop offset='1' stop-color='#c66b08'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#252d36'/><stop offset='1' stop-color='#090d12'/></linearGradient></defs>
+    <rect x='2' y='2' width='60' height='60' rx='19' fill='url(#b)' stroke='url(#g)' stroke-width='2.5'/>
+    <path d='M13 13h15v15H13zM36 13h15v15H36zM13 36h15v15H13z' fill='none' stroke='url(#g)' stroke-width='4' stroke-linejoin='round'/>
+    <path d='M38 37h5v5h-5zM47 37h4v4h-4zM38 46h4v5h-4zM47 47h4v4h-4z' fill='#ffd17a'/>
+    <path d='M30 32h5m-2.5-2.5v5' stroke='#fff' stroke-width='2.5' stroke-linecap='round'/></svg>"""
+    return Response(svg, mimetype='image/svg+xml', headers={'Cache-Control':'public, max-age=86400'})
+@app.get('/manifest.json')
+def app_manifest():
+    return jsonify(name='TableQR Restaurant OS', short_name='TableQR', start_url='/', display='standalone', background_color='#090d12', theme_color='#090d12', icons=[{'src':'/icon.svg','sizes':'any','type':'image/svg+xml','purpose':'any maskable'}])
 @app.get('/')
 def home(): return app.send_static_file('index.html')
 @app.get('/uploads/<path:n>')
