@@ -159,7 +159,7 @@ def send_otp(c,code):
         def run():
             try:
                 data = json.dumps({
-                    "sender": {"name": "digi restro", "email": "ceo.yogesh@gmail.com"},
+                    "sender": {"name": "digi restro", "email": "ceo.yogesh0@gmail.com"},
                     "to": [{"email": c}],
                     "subject": f"{code} is your TableQR OTP",
                     "textContent": f"Your TableQR login OTP is: {code}"
