@@ -165,17 +165,17 @@ def send_otp(c,code):
                     "textContent": f"Your TableQR login OTP is: {code}"
                 }).encode('utf-8')
                 req = urllib.request.Request(
-                    "https://api.brevo.com""/v3/smtp/email",
+                    "https://brevo.com" + "/v3/smtp/email",
                     data=data,
                     headers={"api-key": api_key, "content-type": "application/json", "accept": "application/json"}
                 )
                 urllib.request.urlopen(req, timeout=15)
-                        except urllib.error.HTTPError as e:
+            except urllib.error.HTTPError as e:
                 print('Mail error:', e.code, e.read().decode(), flush=True)
             except Exception as x:
                 print('Mail error:', x, flush=True)
-
         threading.Thread(target=run, daemon=True).start()
+
 
 @app.post('/api/otp')
 def otp():
