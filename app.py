@@ -1,7 +1,6 @@
 import calendar,os,re,io,time,uuid,hashlib,secrets,sqlite3,smtplib,threading,hmac,queue,json,math,base64,urllib.request
 from datetime import datetime,timedelta
 from functools import wraps
-from email.message import emailmessage
 from flask import Flask,request,jsonify,send_file,send_from_directory,g,Response
 from werkzeug.middleware.proxy_fix import ProxyFix
 import qrcode
