@@ -349,7 +349,7 @@ def orders():
     return jsonify(os_)
 @app.post('/api/orders')
 @A(*FULL,'waiter')
-def new_order():
+def waiter():
     b=jb()
     try:o=place(g.u['rid'],b.get('tbl'),b.get('items'),'',None,False,True)
     except Short as x:return bad(str(x))
@@ -440,7 +440,7 @@ def settings():
     ap=f.get('approve') if f.get('approve') in('auto','guests','all') else 'auto'
     X('update rest set name=?,color=?,theme=?,tax=?,bg=?,earn=?,pv=?,skin=? where id=?',n,c if re.fullmatch(r'#[0-9a-fA-F]{6}',c) else '#d97706','light' if f.get('theme')=='light' else 'dark',min(40,num(f.get('tax'))),bg,min(100,num(f.get('earn'),5)),max(0.01,num(f.get('pv'),1)),'flame' if f.get('skin')=='flame' else 'glass',g.u['rid'])
     X('update rest set approve=?,review=?,radius=?,lat=coalesce(?,lat),lng=coalesce(?,lng) where id=?',ap,rv,int(min(2000,num(f.get('radius')))),fl(f.get('lat')),fl(f.get('lng')),g.u['rid']);return jsonify(ok=1)
-# ---- tables, subscription billing, admin
+# ---- tables, subscription upgrade, admin
 @app.post('/api/tables')
 @A(*FULL)
 def set_tables():
@@ -456,7 +456,7 @@ def settle(p):
 def rzp(path,payload):
     req=urllib.request.Request('https://api.razorpay.com/v1/'+path,json.dumps(payload).encode(),{'Content-Type':'application/json','Authorization':'Basic '+base64.b64encode(f'{RZP_ID}:{RZP_SECRET}'.encode()).decode()})
     return json.load(urllib.request.urlopen(req,timeout=15))
-@app.get('/api/billing')
+@app.get('/api/upgrade')
 @A('owner')
 def billing():
     return jsonify(plans=PLANS,key=RZP_ID,mode='razorpay' if RZP_ID and RZP_SECRET else 'demo' if DEMO else 'off',payments=Q('select plan,amount,status,created from pay where rid=? order by id desc limit 12',g.u['rid']))
